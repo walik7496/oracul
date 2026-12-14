@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#100d25">
+  <title>ОРАКУЛ — Нумерологія майбутнього</title>
+  <style>
+    :root {
+      --bg: #0b0918;
+      --panel: rgba(28, 24, 53, .78);
+      --panel-2: rgba(38, 32, 68, .76);
+      --line: rgba(204, 188, 255, .17);
+      --text: #f5f0ff;
+      --muted: #aaa2c6;
+      --purple: #a88aff;
+      --pink: #f29bda;
+      --gold: #f4d28c;
+      --success: #a8e6cf;
+      --shadow: 0 24px 70px rgba(0,0,0,.35);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(ellipse at 15% 8%, rgba(116, 72, 185, .24), transparent 34%),
+        radial-gradient(ellipse at 90% 22%, rgba(189, 93, 166, .16), transparent 30%),
+        radial-gradient(ellipse at 50% 100%, rgba(67, 84, 158, .18), transparent 38%),
+        var(--bg);
+      overflow-x: hidden;
+    }
+    body::before {
+      content: "";
+      position: fixed; inset: 0; pointer-events: none; opacity: .28;
+      background-image:
+        radial-gradient(1px 1px at 10% 18%, #fff 99%, transparent),
+        radial-gradient(1px 1px at 34% 72%, #fff 99%, transparent),
+        radial-gradient(2px 2px at 72% 16%, #d9c9ff 99%, transparent),
+        radial-gradient(1px 1px at 89% 63%, #fff 99%, transparent),
+        radial-gradient(1px 1px at 56% 40%, #fff 99%, transparent),
+        radial-gradient(1px 1px at 23% 91%, #d9c9ff 99%, transparent);
+      background-size: 330px 330px;
+    }
+    .shell { width: min(1080px, calc(100% - 32px)); margin: 0 auto; padding: 30px 0 64px; position: relative; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 52px; }
+    .brand { display:flex; align-items:center; gap:12px; letter-spacing:.19em; font-size:12px; font-weight:800; color:#e8ddff; }
+    .brand-mark { width:38px; height:38px; border-radius:14px; display:grid; place-items:center; font-size:20px; color:#211637; background:linear-gradient(135deg,#f5d9a3,#bd9cff 75%); box-shadow:0 0 30px rgba(179,139,255,.28); }
+    .header-note { color:var(--muted); font-size:12px; letter-spacing:.08em; text-transform:uppercase; }
+    .hero { text-align:center; max-width:760px; margin:0 auto 34px; }
+    .eyebrow { display:inline-flex; gap:9px; align-items:center; color:var(--gold); font-size:11px; font-weight:800; letter-spacing:.22em; text-transform:uppercase; margin-bottom:16px; }
+    .eyebrow::before,.eyebrow::after { content:"✦"; opacity:.8; }
+    h1 { margin:0; font-family: Georgia, "Times New Roman", serif; font-size:clamp(42px, 7vw, 76px); font-weight:500; line-height:1.02; letter-spacing:-.045em; }
+    h1 span { color:#c5aaff; font-style:italic; }
+    .hero p { margin:18px auto 0; max-width:590px; color:var(--muted); font-size:15px; line-height:1.7; }
+    .layout { display:grid; grid-template-columns: .92fr 1.08fr; gap:18px; align-items:start; }
+    .panel { background:linear-gradient(145deg, rgba(38,31,67,.86), rgba(20,17,39,.88)); border:1px solid var(--line); border-radius:24px; box-shadow:var(--shadow); backdrop-filter:blur(14px); }
+    .form-panel { padding:26px; }
+    .section-heading { display:flex; gap:13px; align-items:center; margin-bottom:22px; }
+    .section-icon { width:40px; height:40px; border-radius:14px; display:grid; place-items:center; background:rgba(174,143,255,.13); color:#d4c2ff; font-size:19px; border:1px solid rgba(190,164,255,.18); }
+    h2 { margin:0; font-size:17px; font-weight:700; }
+    .sub { margin:4px 0 0; color:var(--muted); font-size:12px; }
+    label { display:block; color:#ddd5f4; font-size:13px; font-weight:650; margin:19px 0 9px; }
+    input[type="date"] { width:100%; color:var(--text); color-scheme:dark; background:rgba(10,8,24,.62); border:1px solid rgba(203,186,255,.2); border-radius:13px; padding:14px 13px; outline:none; font:inherit; transition:.2s; }
+    input[type="date"]:focus { border-color:var(--purple); box-shadow:0 0 0 3px rgba(168,138,255,.13); }
+    .hint { color:var(--muted); font-size:11px; margin-top:7px; line-height:1.5; }
+    .date-list { display:grid; gap:9px; }
+    .date-row { display:flex; gap:9px; align-items:center; }
+    .date-row input { flex:1; min-width:0; }
+    .remove-date { width:42px; height:44px; flex:0 0 42px; border-radius:12px; color:#d2c5ef; border:1px solid var(--line); background:rgba(255,255,255,.04); cursor:pointer; font-size:19px; }
+    .remove-date:hover { background:rgba(242,155,218,.12); border-color:rgba(242,155,218,.4); }
+    .add-btn { margin-top:11px; width:100%; color:#d6c8fa; border:1px dashed rgba(192,170,255,.34); background:rgba(168,138,255,.06); border-radius:12px; padding:11px; cursor:pointer; font:600 12px inherit; }
+    .add-btn:hover { background:rgba(168,138,255,.13); }
+    .primary { width:100%; margin-top:24px; border:0; padding:15px 18px; border-radius:14px; color:#211633; font-size:14px; font-weight:850; letter-spacing:.02em; cursor:pointer; background:linear-gradient(100deg,#f1d49c,#c4a5ff 68%,#efa9dc); box-shadow:0 10px 30px rgba(176,133,255,.2); transition:transform .2s,filter .2s; }
+    .primary:hover { transform:translateY(-2px); filter:brightness(1.06); }
+    .primary:active { transform:translateY(0); }
+    .error { display:none; color:#ffc0d4; background:rgba(210,73,127,.12); border:1px solid rgba(255,140,180,.2); padding:11px 13px; border-radius:12px; font-size:12px; margin-top:14px; line-height:1.5; }
+    .result-panel { padding:26px; min-height:100%; }
+    .empty { min-height:440px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:28px; }
+    .orbit { width:150px; height:150px; border:1px solid rgba(199,172,255,.35); border-radius:50%; display:grid; place-items:center; position:relative; margin-bottom:26px; box-shadow:0 0 55px rgba(170,130,255,.1),inset 0 0 35px rgba(170,130,255,.08); }
+    .orbit::before,.orbit::after { content:""; position:absolute; border:1px solid rgba(199,172,255,.22); border-radius:50%; inset:15px; transform:rotate(35deg) scaleX(1.5); }
+    .orbit::after { transform:rotate(-35deg) scaleX(1.5); }
+    .orbit span { font-size:52px; color:#d6c3ff; text-shadow:0 0 25px rgba(193,159,255,.65); }
+    .empty h3 { font:500 25px Georgia,serif; margin:0 0 10px; }
+    .empty p { color:var(--muted); font-size:13px; line-height:1.7; max-width:330px; margin:0; }
+    .results { display:none; }
+    .result-top { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:18px; }
+    .result-top .tag { color:var(--gold); font-size:10px; letter-spacing:.16em; text-transform:uppercase; font-weight:800; }
+    .life-pill { font-size:11px; color:#ddceff; background:rgba(177,145,255,.12); border:1px solid rgba(177,145,255,.23); border-radius:100px; padding:7px 10px; }
+    .profile { display:flex; align-items:center; gap:14px; padding:15px; border-radius:17px; background:rgba(9,8,24,.38); border:1px solid rgba(201,184,255,.12); margin-bottom:20px; }
+    .profile-number { width:57px; height:57px; flex:0 0 57px; display:grid; place-items:center; border-radius:18px; background:linear-gradient(145deg,rgba(247,216,159,.25),rgba(169,132,255,.25)); border:1px solid rgba(232,206,255,.2); color:#ffe4b0; font:500 28px Georgia,serif; }
+    .profile strong { display:block; font-size:14px; }
+    .profile small { display:block; color:var(--muted); margin-top:4px; line-height:1.45; font-size:11px; }
+    .reading-list { display:grid; gap:13px; }
+    .reading { border:1px solid rgba(200,181,255,.14); background:rgba(255,255,255,.025); border-radius:17px; padding:17px; animation:rise .35s both; }
+    .reading:nth-child(2) { animation-delay:.06s; } .reading:nth-child(3) { animation-delay:.12s; } .reading:nth-child(4) { animation-delay:.18s; }
+    @keyframes rise { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+    .reading-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:10px; }
+    .reading-date { color:#d6c8fa; font-size:12px; font-weight:750; }
+    .day-number { min-width:34px; height:34px; display:grid; place-items:center; border-radius:11px; color:#241a3c; font:700 17px Georgia,serif; background:linear-gradient(135deg,#f0d69f,#c1a5ff); }
+    .reading h3 { margin:0 0 7px; font:500 21px Georgia,serif; }
+    .reading p { color:#c2bad7; font-size:12px; line-height:1.65; margin:0; }
+    .mini-grid { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-top:12px; }
+    .mini { border-radius:12px; background:rgba(9,8,24,.34); padding:10px 11px; }
+    .mini span { display:block; color:#9e94bb; font-size:10px; text-transform:uppercase; letter-spacing:.1em; margin-bottom:5px; }
+    .mini strong { font-size:12px; color:#e4dcf4; font-weight:650; }
+    .disclaimer { margin-top:18px; padding:12px 14px; border-radius:13px; background:rgba(244,210,140,.06); border:1px solid rgba(244,210,140,.14); color:#bdb1ce; font-size:10px; line-height:1.6; }
+    .actions { display:flex; gap:10px; margin-top:16px; }
+    .secondary { flex:1; background:rgba(255,255,255,.045); border:1px solid var(--line); color:#ddd4f3; border-radius:12px; padding:11px; cursor:pointer; font-size:12px; font-weight:650; }
+    .secondary:hover { background:rgba(255,255,255,.09); }
+    footer { color:#756e8d; text-align:center; font-size:10px; margin-top:28px; letter-spacing:.04em; }
+    @media (max-width:800px) { .layout { grid-template-columns:1fr; } header { margin-bottom:38px; } .empty { min-height:330px; } }
+    @media (max-width:480px) { .shell { width:min(100% - 22px,1080px); padding-top:18px; } .header-note { display:none; } .hero { margin-bottom:25px; } .hero p { font-size:13px; } .form-panel,.result-panel { padding:19px; border-radius:20px; } .mini-grid { grid-template-columns:1fr 1fr; } .profile { align-items:flex-start; } }
+    @media print { body { background:#fff; color:#191329; } body::before, header, .hero, .form-panel, footer, .actions { display:none !important; } .shell { width:100%; padding:0; } .layout { display:block; } .panel { box-shadow:none; background:#fff; border:0; } .result-panel { padding:0; } .reading,.profile,.mini { background:#fff; border:1px solid #ddd; } .reading p,.profile small,.disclaimer { color:#444; } }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div class="brand"><div class="brand-mark">✧</div><span>ОРАКУЛ</span></div>
+      <div class="header-note">числа • символи • сенси</div>
+    </header>
+
+    <section class="hero">
+      <div class="eyebrow">Твоя карта чисел</div>
+      <h1>Зазирни у <span>завтра</span></h1>
+      <p>Введи дату народження та обери дні, які тебе цікавлять. Нумерологічні числа підкажуть символічні теми, настрій і можливості кожної дати.</p>
+    </section>
+
+    <section class="layout">
+      <section class="panel form-panel">
+        <div class="section-heading">
+          <div class="section-icon">☾</div>
+          <div><h2>Налаштуй своє передбачення</h2><p class="sub">Дані залишаються тільки у твоєму браузері</p></div>
+        </div>
+        <label for="birthDate">Твоя дата народження</label>
+        <input type="date" id="birthDate" autocomplete="bday">
+        <div class="hint">Потрібна для розрахунку твого числа життєвого шляху.</div>
+
+        <label>Які дні хочеш побачити?</label>
+        <div class="date-list" id="dateList">
+          <div class="date-row"><input type="date" class="future-date" aria-label="Майбутня дата"></div>
+        </div>
+        <button class="add-btn" type="button" id="addDate">＋ Додати ще один день</button>
+        <button class="primary" type="button" id="predict">✧ Відкрити послання чисел</button>
+        <div class="error" id="error" role="alert"></div>
+      </section>
+
+      <section class="panel result-panel" aria-live="polite">
+        <div class="empty" id="emptyState">
+          <div class="orbit"><span>✧</span></div>
+          <h3>Твоє послання чекає</h3>
+          <p>Обери дату народження та хоча б один день у майбутньому. Тут з'явиться твоя персональна нумерологічна карта.</p>
+        </div>
+        <div class="results" id="results">
+          <div class="result-top">
+            <div class="tag">✦ Твоя нумерологічна карта</div>
+            <div class="life-pill" id="pathPill">Шлях: —</div>
+          </div>
+          <div class="profile">
+            <div class="profile-number" id="lifeNumber">—</div>
+            <div><strong id="lifeTitle">Число життєвого шляху</strong><small id="lifeText"></small></div>
+          </div>
+          <div class="reading-list" id="readingList"></div>
+          <div class="disclaimer">Це символічне нумерологічне тлумачення для саморефлексії та розваги. Воно не є науковим прогнозом і не гарантує подій. Важливі рішення варто приймати, спираючись на реальні обставини.</div>
+          <div class="actions">
+            <button class="secondary" type="button" id="copyBtn">Копіювати результат</button>
+            <button class="secondary" type="button" id="printBtn">Друкувати / PDF</button>
+          </div>
+        </div>
+      </section>
+    </section>
+    <footer>ОРАКУЛ · Нехай числа будуть приводом прислухатися до себе</footer>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const $ = (selector) => document.querySelector(selector);
+      const dateList = $("#dateList");
+      const birthInput = $("#birthDate");
+      const errorBox = $("#error");
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const isoToday = toISODate(today);
+
+      function toISODate(date) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, "0");
+        const d = String(date.getDate()).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+      }
+
+      function parseISO(value) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+        const [y, m, d] = value.split("-").map(Number);
+        const date = new Date(y, m - 1, d);
+        if (date.getFullYear() !== y || date.getMonth() !== m - 1 || date.getDate() !== d) return null;
+        date.setHours(0, 0, 0, 0);
+        return date;
+      }
+
+      function reduceNumber(value, keepMasters = true) {
+        let n = Math.abs(Number(value)) || 0;
+        while (n > 9 && !(keepMasters && [11, 22, 33].includes(n))) {
+          n = String(n).split("").reduce((sum, digit) => sum + Number(digit), 0);
+        }
+        return n;
+      }
+
+      function digitSum(value) {
+        return String(value).replace(/\D/g, "").split("").reduce((sum, digit) => sum + Number(digit), 0);
+      }
+
+      const meanings = {
+        1: {
+          title: "День нового початку",
+          text: "Число 1 символізує ініціативу й самостійність. Це гарна нагода визначити власний напрям, зробити перший крок або сміливо висловити задум.",
+          focus: "Почати те, що відкладав(-ла)",
+          caution: "Не плутай рішучість із поспіхом",
+          love: "Щирість і перший крок",
+          energy: "Смілива та активна",
+          color: "Золотий"
+        },
+        2: {
+          title: "День партнерства",
+          text: "Число 2 пов'язують із чутливістю, співпрацею та дипломатією. Прислухайся до інших, шукай компроміс і дай важливим розмовам трохи простору.",
+          focus: "Домовитися та почути",
+          caution: "Не забувай про власні межі",
+          love: "Тепла розмова й турбота",
+          energy: "М'яка та врівноважена",
+          color: "Перлинний"
+        },
+        3: {
+          title: "День творчості",
+          text: "Число 3 символізує самовираження, легкість і натхнення. Спробуй новий формат, поділися ідеєю або дозволь собі більше радості й спілкування.",
+          focus: "Творити та ділитися",
+          caution: "Не розпорошуй увагу",
+          love: "Флірт, гумор і легкість",
+          energy: "Яскрава та товариська",
+          color: "Рожевий"
+        },
+        4: {
+          title: "День фундаменту",
+          text: "Число 4 нагадує про структуру, надійність і послідовність. Практичні справи, планування та невеликі кроки допоможуть відчути опору.",
+          focus: "Навести лад і спланувати",
+          caution: "Залиш місце для гнучкості",
+          love: "Надійність у дрібницях",
+          energy: "Спокійна та зібрана",
+          color: "Смарагдовий"
+        },
+        5: {
+          title: "День змін",
+          text: "Число 5 асоціюють зі свободою, рухом і новим досвідом. Будь відкритим(-ою) до несподіваних варіантів, але перевіряй деталі перед важливими кроками.",
+          focus: "Спробувати новий підхід",
+          caution: "Не приймай рішень на емоціях",
+          love: "Нові враження разом",
+          energy: "Рухлива та допитлива",
+          color: "Бірюзовий"
+        },
+        6: {
+          title: "День турботи",
+          text: "Число 6 пов'язують із домом, гармонією та відповідальністю. Зверни увагу на близьких, затишок і справи, які роблять простір навколо теплішим.",
+          focus: "Подбати про себе й близьких",
+          caution: "Не бери на себе все",
+          love: "Близькість і підтримка",
+          energy: "Тепла та турботлива",
+          color: "Рожеве золото"
+        },
+        7: {
+          title: "День внутрішнього компаса",
+          text: "Число 7 символізує пошук сенсу, навчання та спостереження. Побудь наодинці з думками, досліди те, що давно цікавить, і не квап відповідь.",
+          focus: "Навчатися та аналізувати",
+          caution: "Не замикайся від світу",
+          love: "Глибина й уважність",
+          energy: "Зосереджена та тиха",
+          color: "Синій"
+        },
+        8: {
+          title: "День сили та результату",
+          text: "Число 8 асоціюють із цілеспрямованістю, ресурсами й амбіціями. Корисно переглянути цілі, оцінити прогрес і впевнено взятися за практичне завдання.",
+          focus: "Зробити крок до мети",
+          caution: "Пам'ятай про баланс",
+          love: "Повага та рівність",
+          energy: "Рішуча та продуктивна",
+          color: "Бордовий"
+        },
+        9: {
+          title: "День завершення",
+          text: "Число 9 символізує підсумки, мудрість і відпускання зайвого. Заверши незакінчене, подякуй за досвід і звільни місце для нового етапу.",
+          focus: "Завершити й відпустити",
+          caution: "Не тримайся за минуле",
+          love: "Прощення та розуміння",
+          energy: "Глибока та співчутлива",
+          color: "Фіолетовий"
+        },
+        11: {
+          title: "День натхнення",
+          text: "Майстер-число 11 у нумерології пов'язують з інтуїцією та ідеями. Записуй думки, помічай тонкі сигнали власних потреб і перевіряй здогадки фактами.",
+          focus: "Почути себе й записати ідею",
+          caution: "Не сприймай передчуття як факт",
+          love: "Емоційна відкритість",
+          energy: "Натхненна та чутлива",
+          color: "Сріблястий"
+        },
+        22: {
+          title: "День великого задуму",
+          text: "Майстер-число 22 символізує втілення масштабних ідей у реальність. Розбий велику мету на посильні кроки та знайди практичну основу для задуму.",
+          focus: "Створити чіткий план",
+          caution: "Не вимагай від себе неможливого",
+          love: "Спільні цілі та довіра",
+          energy: "Стійка та організована",
+          color: "Темно-золотий"
+        },
+        33: {
+          title: "День доброти",
+          text: "Майстер-число 33 асоціюють зі співчуттям, підтримкою й щедрістю. Маленький добрий вчинок може мати велике значення — не забувай і про власні потреби.",
+          focus: "Підтримати когось",
+          caution: "Не жертвуй собою заради всіх",
+          love: "Ніжність і прийняття",
+          energy: "Щедра та співчутлива",
+          color: "Лавандовий"
+        }
+      };
+
+      const pathMeanings = {
+        1: "Твій символ — ініціатива. Ти можеш знаходити власний шлях і надихатися новими починаннями.",
+        2: "Твій символ — партнерство. Увага до людей, дипломатія та вміння співпрацювати можуть бути твоїми опорами.",
+        3: "Твій символ — самовираження. Творчість, комунікація й почуття гумору додають тобі барв.",
+        4: "Твій символ — стабільність. Послідовність, практичність і терпіння допомагають будувати міцну основу.",
+        5: "Твій символ — свобода. Допитливість і готовність до змін відкривають простір для досвіду.",
+        6: "Твій символ — турбота. Гармонія, відповідальність і близькі стосунки мають для тебе особливу вагу.",
+        7: "Твій символ — мудрість. Спостережливість, навчання й глибокі запитання ведуть до розуміння.",
+        8: "Твій символ — досягнення. Організованість і цілеспрямованість допомагають працювати з великими цілями.",
+        9: "Твій символ — гуманність. Співчуття, широкий погляд і вміння завершувати важливі етапи — твої теми.",
+        11: "Твій символ — натхнення. Чутливість та інтуїтивне мислення можуть підказувати цікаві ідеї.",
+        22: "Твій символ — творець. Ти можеш поєднувати далекоглядність із практичними діями.",
+        33: "Твій символ — наставник. Підтримка інших і доброта можуть бути важливою частиною твого шляху."
+      };
+
+      function lifePath(date) {
+        const sum = digitSum(toISODate(date));
+        return reduceNumber(sum);
+      }
+
+      function personalYear(birth, targetYear) {
+        return reduceNumber(digitSum(`${birth.getMonth() + 1}${birth.getDate()}${targetYear}`));
+      }
+
+      function personalDay(birth, target) {
+        const yearNumber = personalYear(birth, target.getFullYear());
+        const monthNumber = reduceNumber(yearNumber + target.getMonth() + 1);
+        return reduceNumber(monthNumber + target.getDate());
+      }
+
+      function formatDate(date) {
+        return new Intl.DateTimeFormat("uk-UA", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(date);
+      }
+
+      function createDateInput(value = "") {
+        const row = document.createElement("div");
+        row.className = "date-row";
+        const input = document.createElement("input");
+        input.type = "date";
+        input.className = "future-date";
+        input.min = isoToday;
+        input.setAttribute("aria-label", "Майбутня дата");
+        input.value = value;
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "remove-date";
+        remove.setAttribute("aria-label", "Видалити дату");
+        remove.title = "Видалити дату";
+        remove.textContent = "×";
+        remove.addEventListener("click", () => {
+          if (dateList.children.length > 1) row.remove();
+          else input.value = "";
+        });
+        row.append(input, remove);
+        return row;
+      }
+
+      birthInput.max = isoToday;
+      const defaultFuture = new Date(today);
+      defaultFuture.setDate(defaultFuture.getDate() + 1);
+      dateList.querySelector("input").min = isoToday;
+      dateList.querySelector("input").value = toISODate(defaultFuture);
+
+      $("#addDate").addEventListener("click", () => {
+        if (dateList.children.length >= 8) {
+          showError("Можна додати не більше 8 дат за один раз.");
+          return;
+        }
+        const last = [...dateList.querySelectorAll("input")].at(-1)?.value;
+        const next = parseISO(last || isoToday) || new Date(today);
+        next.setDate(next.getDate() + 1);
+        dateList.append(createDateInput(toISODate(next)));
+        hideError();
+      });
+
+      function showError(message) {
+        errorBox.textContent = message;
+        errorBox.style.display = "block";
+      }
+      function hideError() {
+        errorBox.textContent = "";
+        errorBox.style.display = "none";
+      }
+
+      function renderReading(date, birth) {
+        const number = personalDay(birth, date);
+        const info = meanings[number] || meanings[reduceNumber(number, false)];
+        const card = document.createElement("article");
+        card.className = "reading";
+        card.innerHTML = `
+          <div class="reading-head">
+            <div class="reading-date">${formatDate(date)}</div>
+            <div class="day-number">${number}</div>
+          </div>
+          <h3>${info.title}</h3>
+          <p>${info.text}</p>
+          <div class="mini-grid">
+            <div class="mini"><span>Головний фокус</span><strong>${info.focus}</strong></div>
+            <div class="mini"><span>У стосунках</span><strong>${info.love}</strong></div>
+            <div class="mini"><span>Твоя енергія</span><strong>${info.energy}</strong></div>
+            <div class="mini"><span>Колір дня</span><strong>${info.color}</strong></div>
+          </div>
+          <div class="hint" style="margin-top:11px">Підказка числа: ${info.caution}.</div>
+        `;
+        return card;
+      }
+
+      let lastResultText = "";
+
+      $("#predict").addEventListener("click", () => {
+        hideError();
+        const birth = parseISO(birthInput.value);
+        if (!birth) {
+          showError("Спочатку введи коректну дату народження.");
+          birthInput.focus();
+          return;
+        }
+        if (birth > today) {
+          showError("Дата народження не може бути в майбутньому.");
+          return;
+        }
+
+        const rawDates = [...dateList.querySelectorAll("input")].map(input => input.value).filter(Boolean);
+        if (!rawDates.length) {
+          showError("Додай хоча б одну майбутню дату.");
+          return;
+        }
+        const dates = rawDates.map(parseISO);
+        if (dates.some(date => !date || date < today)) {
+          showError("Обери сьогоднішній або майбутній день. Минулі дати не підходять.");
+          return;
+        }
+        const uniqueDates = [...new Map(dates.map(date => [toISODate(date), date])).values()].sort((a,b) => a-b);
+        const life = lifePath(birth);
+
+        $("#lifeNumber").textContent = life;
+        $("#pathPill").textContent = `Шлях: ${life}`;
+        $("#lifeTitle").textContent = `Число життєвого шляху ${life}`;
+        $("#lifeText").textContent = pathMeanings[life] || pathMeanings[reduceNumber(life, false)];
+
+        const list = $("#readingList");
+        list.replaceChildren(...uniqueDates.map(date => renderReading(date, birth)));
+        $("#emptyState").style.display = "none";
+        $("#results").style.display = "block";
+
+        lastResultText = [
+          `ОРАКУЛ — моя нумерологічна карта`,
+          `Число життєвого шляху: ${life}. ${pathMeanings[life] || ""}`,
+          ...uniqueDates.map(date => {
+            const num = personalDay(birth, date);
+            const info = meanings[num] || meanings[reduceNumber(num, false)];
+            return `\n${formatDate(date)} — число ${num}: ${info.title}\n${info.text}\nФокус: ${info.focus}. Стосунки: ${info.love}. Енергія: ${info.energy}. Колір: ${info.color}. Підказка: ${info.caution}.`;
+          }),
+          `\nДля розваги та саморефлексії, не достовірний прогноз.`
+        ].join("\n");
+      });
+
+      $("#copyBtn").addEventListener("click", async () => {
+        if (!lastResultText) return;
+        const button = $("#copyBtn");
+        try {
+          await navigator.clipboard.writeText(lastResultText);
+          button.textContent = "Скопійовано ✓";
+        } catch {
+          const area = document.createElement("textarea");
+          area.value = lastResultText;
+          document.body.append(area);
+          area.select();
+          document.execCommand("copy");
+          area.remove();
+          button.textContent = "Скопійовано ✓";
+        }
+        setTimeout(() => button.textContent = "Копіювати результат", 1800);
+      });
+
+      $("#printBtn").addEventListener("click", () => window.print());
+    })();
+  </script>
+</body>
+</html>
